@@ -1,0 +1,268 @@
+// ===== PINOS =====
+const int buzzer = 7;
+const int luzVermelha = 11;
+const int luzAzul = 9;
+const int luzVerde = 10;
+const int botao = 2;
+const int triggerPin = 4;
+const int echoPin = 5;
+const int sensorUmidade = A0;
+
+// ===== VARIÁVEIS =====
+int valorUmidade = 0;
+unsigned long tempoInicial = 0;
+unsigned long tempoFinal = 0;
+bool contando = false;
+
+// ===== CONTADOR DE CLIQUES =====
+int contador = 0;
+int estadoAtual = HIGH;
+int estadoAnterior = HIGH;
+
+// ===== MÉDIA MÓVEL =====
+const int numLeituras = 10;
+int leituras[numLeituras];
+int indice = 0;
+long soma = 0;
+int mediaUmidade = 0;
+
+// ======================================================
+// SENSOR ULTRASSÔNICO
+// ======================================================
+long readUltrasonicDistance(int triggerPin, int echoPin)
+{
+  digitalWrite(triggerPin, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(triggerPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(triggerPin, LOW);
+
+  return pulseIn(echoPin, HIGH);
+}
+
+// ======================================================
+// ROTINA DE TESTE
+// ======================================================
+void rotinaTeste()
+{
+  Serial.println("\n=== INICIANDO TESTE ===");
+
+  Serial.print("Botao: ");
+  Serial.println(digitalRead(botao));
+
+  Serial.print("Umidade: ");
+  Serial.println(analogRead(sensorUmidade));
+
+  Serial.println("Testando LEDs...");
+
+  digitalWrite(luzVermelha, HIGH);
+  delay(1000);
+  digitalWrite(luzVermelha, LOW);
+
+  digitalWrite(luzVerde, HIGH);
+  delay(1000);
+  digitalWrite(luzVerde, LOW);
+
+  digitalWrite(luzAzul, HIGH);
+  delay(1000);
+  digitalWrite(luzAzul, LOW);
+
+  Serial.println("Testando buzzer...");
+
+  digitalWrite(buzzer, HIGH);
+  delay(1000);
+  digitalWrite(buzzer, LOW);
+
+  Serial.println("=== TESTE FINALIZADO ===\n");
+}
+
+// ======================================================
+// SETUP
+// ======================================================
+void setup()
+{
+  pinMode(luzVermelha, OUTPUT);
+  pinMode(luzVerde, OUTPUT);
+  pinMode(luzAzul, OUTPUT);
+  pinMode(buzzer, OUTPUT);
+
+  pinMode(botao, INPUT_PULLUP);
+
+  pinMode(triggerPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+
+  Serial.begin(9600);
+
+  // Inicializa média móvel
+  for (int i = 0; i < numLeituras; i++)
+  {
+    leituras[i] = 0;
+  }
+
+  // LEDs e buzzer desligados
+  digitalWrite(luzVermelha, LOW);
+  digitalWrite(luzVerde, LOW);
+  digitalWrite(luzAzul, LOW);
+  digitalWrite(buzzer, LOW);
+
+  // Calibração inicial
+  long duracao = readUltrasonicDistance(triggerPin, echoPin);
+  float distanciaCm = duracao * 0.034 / 2.0;
+
+  Serial.print("Distancia inicial: ");
+  Serial.print(distanciaCm);
+  Serial.println(" cm");
+}
+
+// ======================================================
+// LOOP
+// ======================================================
+void loop()
+{
+  // =====================================
+  // COMANDO SERIAL
+  // =====================================
+  if (Serial.available() > 0)
+  {
+    char comando = Serial.read();
+
+    if (comando == 't')
+    {
+      rotinaTeste();
+    }
+  }
+
+  // =====================================
+  // CONTADOR DE CLIQUES
+  // =====================================
+  estadoAtual = digitalRead(botao);
+
+  if (estadoAnterior == HIGH && estadoAtual == LOW)
+  {
+    contador++;
+
+    Serial.print("Numero de cliques: ");
+    Serial.println(contador);
+
+    if (contador % 2 != 0)
+    {
+      Serial.println("Sistema ATIVADO");
+    }
+    else
+    {
+      Serial.println("Sistema DESATIVADO");
+    }
+
+    delay(50); // debounce simples
+  }
+
+  estadoAnterior = estadoAtual;
+
+  // =====================================
+  // MÉDIA MÓVEL DA UMIDADE
+  // =====================================
+  soma -= leituras[indice];
+
+  leituras[indice] = analogRead(sensorUmidade);
+
+  soma += leituras[indice];
+
+  indice++;
+
+  if (indice >= numLeituras)
+  {
+    indice = 0;
+  }
+
+  mediaUmidade = soma / numLeituras;
+  valorUmidade = mediaUmidade;
+
+  // =====================================
+  // SISTEMA DESLIGADO
+  // (contador par)
+  // =====================================
+  if (contador % 2 == 0)
+  {
+    digitalWrite(buzzer, LOW);
+
+    // Todos os LEDs apagados
+    digitalWrite(luzVermelha, LOW);
+    digitalWrite(luzVerde, LOW);
+    digitalWrite(luzAzul, LOW);
+
+    contando = false;
+
+    return;
+  }
+
+  // =====================================
+  // SISTEMA LIGADO
+  // (contador ímpar)
+  // =====================================
+
+  // Umidade abaixo do limite
+  if (valorUmidade <= 420)
+  {
+    digitalWrite(buzzer, LOW);
+
+    digitalWrite(luzVermelha, LOW);
+    digitalWrite(luzVerde, HIGH);
+    digitalWrite(luzAzul, LOW);
+
+    return;
+  }
+
+  // Leitura do ultrassônico
+  long duracao = readUltrasonicDistance(triggerPin, echoPin);
+  float distanciaCm = duracao * 0.034 / 2.0;
+
+  // Início da medição
+  if (distanciaCm <= 40 && distanciaCm > 30 && !contando)
+  {
+    tempoInicial = millis();
+    contando = true;
+
+    digitalWrite(buzzer, LOW);
+
+    digitalWrite(luzVerde, HIGH);
+    digitalWrite(luzVermelha, LOW);
+    digitalWrite(luzAzul, LOW);
+
+    Serial.println("Monitorando subida da agua...");
+  }
+
+  // Alerta de enchente
+  if (distanciaCm <= 30 && contando)
+  {
+    tempoFinal = millis();
+    contando = false;
+
+    digitalWrite(buzzer, HIGH);
+
+    digitalWrite(luzVermelha, HIGH);
+    digitalWrite(luzVerde, LOW);
+    digitalWrite(luzAzul, LOW);
+
+    float tempoSegundos = (tempoFinal - tempoInicial) / 1000.0;
+
+    if (tempoSegundos > 0)
+    {
+      float velocidadeCms = 10.0 / tempoSegundos;
+      float velocidadeCmm = velocidadeCms * 60.0;
+
+      Serial.println("\n=== ALERTA DE ENCHENTE ===");
+
+      Serial.print("Umidade: ");
+      Serial.println(valorUmidade);
+
+      Serial.print("Distancia: ");
+      Serial.print(distanciaCm);
+      Serial.println(" cm");
+
+      Serial.print("Velocidade da subida da agua: ");
+      Serial.print(velocidadeCmm);
+      Serial.println(" cm/min");
+    }
+  }
+}
