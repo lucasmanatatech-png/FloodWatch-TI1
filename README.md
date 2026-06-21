@@ -126,3 +126,8 @@ Acesse o circuito no Tinkercad: *[inserir link]*
 
 - G1 Minas Gerais — Enchentes em Juiz de Fora (2026)
 - ODS 9 — Agenda 2030 da ONU
+
+---
+
+## Video Demonstrativo
+- https://www.youtube.com/watch?v=TmTVx0oz63U&authuser=0
