@@ -17,13 +17,16 @@ O projeto foi desenvolvido como trabalho acadêmico do curso de **Ciência da Co
 
 | Nome |
 |------|
-| Erick Gabriel Chiaradia Kalil e Silva |
 | Gabriela Schaper Soriano Veiga |
 | Lucas Manata de Pinho |
 | Matheus Romling Rotheia Almeida |
 | Miguel Saraiva Ferreira |
 
+
+
 **Professores:** Cristiano Neves Rodrigues · Ilo Amy Saldanha Rivero · Mariana de Oliveira Santos Silva
+
+
 
 ---
 
@@ -100,7 +103,7 @@ distância (cm) = duração × 0.034 / 2
 
 ## 🔗 Simulação
 
-Acesse o circuito no Tinkercad: *[inserir link]*
+Acesse o circuito no Tinkercad: *[https://www.tinkercad.com/things/1TsCtWn69Tt-tiumidae]*
 
 ---
 
@@ -130,4 +133,13 @@ Acesse o circuito no Tinkercad: *[inserir link]*
 ---
 
 ## Video Demonstrativo
-- https://www.youtube.com/watch?v=TmTVx0oz63U&authuser=0
+
+- https://www.youtube.com/watch?v=lzx1_zlPERs&t=3s
+- DOWNLOAD: https://drive.google.com/file/d/11oZphzVWlZ6MJIA7HCB2nCU4MpU62sao/view?usp=sharing
+
+---
+
+## Apresentação
+
+- https://canva.link/ii7501y5lucromx
+  
